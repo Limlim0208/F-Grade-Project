@@ -11365,6 +11365,7 @@ MonoBehaviour:
   scenesWithoutTimer:
   - StartScene
   - StageSelectScene
+  - Stage_01
 --- !u!4 &1564805729
 Transform:
   m_ObjectHideFlags: 0

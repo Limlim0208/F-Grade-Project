@@ -107,5 +107,28 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4191464848850549529, guid: 04b6203e7a1ad374aae005fef6cd9bfd, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8909844779749745052}
   m_SourcePrefab: {fileID: 100100000, guid: 04b6203e7a1ad374aae005fef6cd9bfd, type: 3}
+--- !u!1 &6330970109037921718 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4191464848850549529, guid: 04b6203e7a1ad374aae005fef6cd9bfd, type: 3}
+  m_PrefabInstance: {fileID: 7923816190908546735}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8909844779749745052
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6330970109037921718}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cbea3ed89bd9954c9717b45f1ea57a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  labelA: "A\uC758 \uD638\uAC10\uB3C4"
+  labelB: "B\uC758 \uD638\uAC10\uB3C4"
+  labelC: "C\uC758 \uD638\uAC10\uB3C4"

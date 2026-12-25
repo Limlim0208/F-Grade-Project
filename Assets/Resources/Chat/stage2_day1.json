@@ -1,0 +1,11 @@
+{
+  "items": [
+    { "type": "invite", "text": "<u>{player}</u>님이 <u>A</u>님, <u>B</u>님, <u>C</u>님을 초대했습니다." },
+    { "type": "message", "speaker": "C", "text": "안녕하세요, C입니다. 이전에도 팀플을 많이 해봐서 역할 분담이 가장 중요하다고 생각합니다." },
+    { "type": "message", "speaker": "A", "text": "팀플 같이하게 된 A입니다!" },
+    { "type": "message", "speaker": "B", "text": "안녕하세요!! B입니다. 같이 팀플하게 돼서 너무 다행이에요! 잘 부탁드려요ㅎㅎ" },
+    { "type": "message", "speaker": "B", "text": "다들 화이팅이에요!" },
+    { "type": "message", "speaker": "player", "text": "안녕하세요 잘부탁드립니다!" },
+    { "type": "message", "speaker": "player", "text": "열심히 해볼게요ㅎㅎ" }
+  ]
+}

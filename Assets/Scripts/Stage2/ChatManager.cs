@@ -37,6 +37,9 @@ public class ChatManager : MonoBehaviour
         public Sprite portrait;
     }
 
+    [Header("캐릭터 데이터 (비워두면 Resources/Chat/ChatCharacters를 찾음)")]
+    [SerializeField] private ChatCharacterDatabase characterDatabase;
+
     [Header("캐릭터 초상화 (왼쪽)")]
     [SerializeField] private Image portraitImage;
     [SerializeField] private List<CharacterPortrait> characterPortraits;
@@ -46,7 +49,12 @@ public class ChatManager : MonoBehaviour
 
     private Coroutine playRoutine;
     private ChatItem previousMessageItem; // 연속 메시지(꼬리 없음) 판단용
-    private RectTransform inviteRectTransform; // Invite만 스크롤뷰 정중앙에 고정 보정하기 위해 기억해둠
+
+    void Awake()
+    {
+        if (characterDatabase == null)
+            characterDatabase = Resources.Load<ChatCharacterDatabase>("Chat/ChatCharacters");
+    }
 
     public void PlayChat(List<ChatItem> items, Action onComplete = null)
     {
@@ -83,6 +91,11 @@ public class ChatManager : MonoBehaviour
             switch (item.itemType)
             {
                 case ChatItemType.DateDivider:
+                    if (dateDividerPrefab == null)
+                    {
+                        Debug.LogWarning("[ChatManager] 날짜 구분자 프리팹이 연결되지 않아 건너뜀");
+                        continue;
+                    }
                     var divider = Instantiate(dateDividerPrefab, contentParent);
                     divider.SetDate(item.dateLabel);
                     previousMessageItem = null; // 날짜 구분자 다음엔 항상 꼬리 있는 말풍선부터 새로 시작
@@ -92,7 +105,6 @@ public class ChatManager : MonoBehaviour
                     var invite = Instantiate(inviteNotificationPrefab, contentParent);
                     invite.gameObject.SetActive(true); // 원본 프리팹이 꺼져있어도 복제본은 항상 켜지도록
                     invite.SetText(item.text);
-                    inviteRectTransform = invite.transform as RectTransform;
                     previousMessageItem = null;
                     break;
 
@@ -103,6 +115,11 @@ public class ChatManager : MonoBehaviour
                 default: // Message
                     bool isConsecutive = IsConsecutive(item);
                     ChatBubbleView prefab = GetBubblePrefab(item, isConsecutive);
+                    if (prefab == null)
+                    {
+                        Debug.LogWarning("[ChatManager] 해당 종류의 말풍선 프리팹이 연결되지 않아 건너뜀");
+                        continue;
+                    }
                     var bubble = Instantiate(prefab, contentParent);
                     lastBubble = bubble;
 
@@ -115,7 +132,7 @@ public class ChatManager : MonoBehaviour
                     if (item.speaker == ChatSpeaker.Other && !isConsecutive)
                     {
                         bubble.SetProfile(FindPortrait(item.speakerId));
-                        bubble.SetName(item.speakerId);
+                        bubble.SetName(GetDisplayName(item.speakerId));
                     }
 
                     UpdatePortrait(item);
@@ -124,9 +141,8 @@ public class ChatManager : MonoBehaviour
             }
 
             yield return null; // 레이아웃 갱신 한 프레임 대기
-            LayoutRebuilder.ForceRebuildLayoutImmediate(contentParent); // 말풍선 배경이 줄바꿈된 텍스트 크기에 안 맞는 문제 방지 (강제 즉시 재계산)
-            RecenterInvite(); // 위 레이아웃 재계산 때마다 Content의 Padding Left 편향 때문에 Invite가 오른쪽으로 튕겨나가는 것 보정
-            lastBubble?.AlignProfileToBackground(); // 배경 크기가 실제로 반영된 다음에 계산해야 프사가 정확히 배경 꼭대기에 맞음
+            LayoutRebuilder.ForceRebuildLayoutImmediate(contentParent); // 말풍선 배경이 줄바꿈된 텍스트 크기에 안 맞는 문제 방지 
+            lastBubble?.AlignProfileToBackground(); 
             ScrollToBottom();
 
             yield return new WaitForSeconds(item.delayAfter);
@@ -187,8 +203,18 @@ public class ChatManager : MonoBehaviour
             return isConsecutive ? otherTextNoTailBubble : otherTextTailBubble;
     }
 
+    private string GetDisplayName(string speakerId)
+    {
+        var character = characterDatabase != null ? characterDatabase.Find(speakerId) : null;
+        return character != null && !string.IsNullOrEmpty(character.displayName) ? character.displayName : speakerId;
+    }
+
     private Sprite FindPortrait(string speakerId)
     {
+        var character = characterDatabase != null ? characterDatabase.Find(speakerId) : null;
+        if (character != null && character.portrait != null)
+            return character.portrait;
+
         var match = characterPortraits.Find(p => p.speakerId == speakerId);
         return match?.portrait;
     }
@@ -205,19 +231,8 @@ public class ChatManager : MonoBehaviour
                 portraitImage.sprite = sprite;
         }
 
-        groupIllustration?.Reveal(item.speakerId); // Day1 그룹 일러스트에 쓰는 경우 실루엣 자동 리빌
-    }
-
-    // Content의 Vertical Layout Group이 Padding Left/Right가 비대칭(초상화 자리 확보용)이라
-    // ChildAlignment=Center여도 말풍선들은 스크롤뷰 진짜 중앙이 아니라 그 패딩만큼 치우쳐서 배치됨.
-    // 패딩값으로 보정폭을 역산하는 대신, Content 폭의 정중앙으로 직접 못박음 (pivot 0.5 기준이라 이 값이 바로 중앙)
-    private void RecenterInvite()
-    {
-        if (inviteRectTransform == null) return;
-
-        var pos = inviteRectTransform.anchoredPosition;
-        pos.x = contentParent.rect.width / 2f;
-        inviteRectTransform.anchoredPosition = pos;
+        if (groupIllustration != null)
+            groupIllustration.Reveal(item.speakerId); // Day1 그룹 일러스트에 쓰는 경우 실루엣 자동 리빌
     }
 
     private void ScrollToBottom()

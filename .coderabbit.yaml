@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: ko-KR
+
+reviews:
+    profile: chill
+    request_changes_workflow: false
+    high_level_summary: true
+    poem: false
+    review_status: true
+    collapse_walkthrough: false
+
+    auto_review:
+        enabled: true
+        drafts: false
+        base_branches:
+            - main
+            - develop
+
+    path_filters:
+        # Unity 자동 생성/빌드 산출물은 리뷰 제외
+        - "!**/*.meta"
+        - "!Library/**"
+        - "!Temp/**"
+        - "!Obj/**"
+        - "!Logs/**"
+        - "!UserSettings/**"
+        - "!BuildFile/**"
+        - "!Builds/**"
+        - "!**/*.unity"
+        - "!**/*.prefab"
+        - "!**/*.asset"
+        - "!**/*.mat"
+        - "!**/*.anim"
+        - "!**/*.controller"
+        - "!**/*.png"
+        - "!**/*.jpg"
+        - "!**/*.wav"
+        - "!**/*.mp3"
+        - "!**/*.ogg"
+        - "!**/*.fbx"
+        - "!**/*.csproj"
+        - "!**/*.sln"
+
+    path_instructions:
+        - path: "Assets/Scripts/**/*.cs"
+          instructions: |
+              Unity C# 스크립트 리뷰 기준입니다. 한국어로 간결하게 리뷰하세요.
+
+              [이벤트/구독]
+              - static 이벤트나 싱글톤 이벤트 구독(+=)은 OnEnable/OnDisable 또는 Awake/OnDestroy 짝을 맞췄는지 확인하세요. 해제(-=) 누락은 반드시 지적하세요.
+              - 비활성 상태로 시작할 수 있는 오브젝트의 Awake/Start/OnEnable에서 구독하면 구독이 안 될 수 있으니, 항상 활성인 매니저로 옮기도록 제안하세요.
+              - Start에서 +=, OnDisable에서 -= 처럼 짝이 어긋난 경우를 지적하세요.
+
+              [싱글톤/매니저]
+              - GetInstance()가 인스턴스가 없을 때 새 GameObject를 만드는 구조입니다. 단순 존재 확인에는 Instance의 null 체크를 쓰는지 확인하세요.
+              - DontDestroyOnLoad 매니저의 상태(GameState 등)가 씬 재로드 후에도 남는 점을 고려했는지 확인하세요.
+
+              [Inspector 참조]
+              - [SerializeField]로 받는 필드를 사용하기 전에 null 체크 또는 경고 로그가 있는지 확인하세요. 새 필드 추가 시 Inspector 연결을 PR 설명에 적었는지 확인하세요.
+              - public 필드 대신 [SerializeField] private를 권장하세요.
+
+              [성능]
+              - Update/FixedUpdate 안의 GameObject.Find, GetComponent, Camera.main, LINQ, string 연결, new 할당은 지적하세요.
+              - 매 프레임 필요 없는 로직은 코루틴이나 이벤트 기반으로 바꾸도록 제안하세요.
+              - Instantiate/Destroy 반복은 오브젝트 풀링을 제안하되, 규모가 작으면 강요하지 마세요.
+
+              [코루틴/시간]
+              - Time.timeScale = 0 상태에서 WaitForSeconds가 멈추는 점을 확인하세요. 일시정지 중에도 흘러야 하면 WaitForSecondsRealtime을 쓰도록 제안하세요.
+              - StartCoroutine 후 오브젝트 비활성/파괴 시 정리(StopCoroutine)가 필요한지 확인하세요.
+              - 코루틴 안에서 SetActive(false) 이후 코드가 계속 실행되는 점을 확인하세요.
+
+              [UI]
+              - Canvas 하위 UI 위치/크기는 RectTransform을 쓰고 Transform.position을 직접 쓰지 않았는지 확인하세요.
+              - Layout Group 하위에서 Content Size Fitter를 중복 사용하거나 Control Child Size 없이 높이를 기대하는 코드를 지적하세요.
+              - TMP와 레거시 Text(UnityEngine.UI.Text)가 섞이지 않았는지 확인하세요.
+
+              [오디오]
+              - 한 번만 재생해야 하는 결과음(클리어/실패)이 루프로 재생되지 않는지, BGM과 SFX 경로가 섞이지 않았는지 확인하세요.
+
+              [안전성]
+              - 상태 전환(GameOver/Clear 등)이 중복 호출되어도 UI와 효과음이 한 번만 처리되는지 확인하세요.
+              - 판정 로직(성공/실패)은 한 곳에서만 GameManager에 전달하도록 일관성을 확인하세요.
+
+              [인코딩/문자열]
+              - 한글 문자열과 주석이 깨져 있지 않은지(�, ???, 이상한 문자) 확인하세요. 깨진 경우 파일을 UTF-8(BOM 포함)로 다시 저장하도록 안내하세요.
+              - 씬 이름, BGM/SFX 이름 같은 문자열 리터럴이 여러 곳에 중복되면 const로 묶도록 제안하세요.
+
+        - path: "Assets/Editor/**/*.cs"
+          instructions: |
+              에디터 전용 스크립트입니다. UnityEditor 네임스페이스가 런타임 빌드에 포함되지 않도록 Editor 폴더 또는 #if UNITY_EDITOR 안에 있는지 확인하세요.
+
+        - path: "**/.gitignore"
+          instructions: |
+              Library, Temp, Obj, Logs, UserSettings, Build 계열 폴더(BuildFile 포함)가 무시되는지 확인하세요.
+
+    tools:
+        gitleaks:
+            enabled: true
+        markdownlint:
+            enabled: true
+        shellcheck:
+            enabled: false
+
+chat:
+    auto_reply: true
+
+knowledge_base:
+    learnings:
+        scope: auto
+
+# 팀 공통 코딩 컨벤션 (리뷰 기준)
+# code_guidelines:
+#     enabled: true
+#     filePatterns:
+#         - "CONVENTIONS.md"
+#         - "README.md"

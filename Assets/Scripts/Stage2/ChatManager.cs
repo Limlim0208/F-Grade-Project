@@ -29,6 +29,9 @@ public class ChatManager : MonoBehaviour
     [Header("선택지")]
     [SerializeField] private ChoiceButtonView choiceButtonPrefab;
     [SerializeField] private Transform choiceContainer;
+    [SerializeField] private GameObject choiceOverlay; // 선택지가 떠 있는 동안 화면을 어둡게 덮음
+    [SerializeField] private GameObject choicePlaceholder; // 선택지가 떠 있을 때만 보이는 입력창 안내 문구
+    [SerializeField] private int choiceSpace = 150; // 마지막 말풍선이 선택지에 가려지지 않게 비워둘 높이
 
     [System.Serializable]
     public class CharacterPortrait
@@ -56,13 +59,12 @@ public class ChatManager : MonoBehaviour
             characterDatabase = Resources.Load<ChatCharacterDatabase>("Chat/ChatCharacters");
     }
 
-    public void PlayChat(List<ChatItem> items, Action onComplete = null)
+    public void PlayChat(ChatScript script, Action onComplete = null)
     {
-        if (playRoutine != null)
-            StopCoroutine(playRoutine);
+        StopChat();
 
         previousMessageItem = null;
-        playRoutine = StartCoroutine(PlayChatRoutine(items, onComplete));
+        playRoutine = StartCoroutine(PlayChatRoutine(script, onComplete));
     }
 
     public void StopChat()
@@ -72,115 +74,172 @@ public class ChatManager : MonoBehaviour
             StopCoroutine(playRoutine);
             playRoutine = null;
         }
+
+        CloseChoices();
     }
 
-    private IEnumerator PlayChatRoutine(List<ChatItem> items, Action onComplete)
+    private IEnumerator PlayChatRoutine(ChatScript script, Action onComplete)
     {
-        yield return PlayItems(items);
+        string blockId = script.startId;
+
+        while (!string.IsNullOrEmpty(blockId))
+        {
+            if (!script.blocks.TryGetValue(blockId, out ChatBlock block))
+            {
+                Debug.LogError($"[ChatManager] \"{blockId}\" 묶음이 없어 대화를 멈춤");
+                break;
+            }
+
+            string nextId = block.nextId;
+
+            foreach (var item in block.items)
+            {
+                if (item.itemType == ChatItemType.Choice)
+                {
+                    ChatChoice selected = null;
+                    yield return WaitForChoice(item.choices, choice => selected = choice);
+
+                    // 고른 문장은 내 말풍선으로 전송
+                    yield return PlayItem(new ChatItem { speaker = ChatSpeaker.Player, text = selected.text });
+                    nextId = selected.nextId;
+                    break;
+                }
+
+                if (item.itemType == ChatItemType.Alarm)
+                {
+                    Debug.LogWarning("[ChatManager] 알림창은 아직 없어서 바로 다음 묶음으로 넘어감");
+                    nextId = item.nextId;
+                    break;
+                }
+
+                yield return PlayItem(item);
+            }
+
+            blockId = nextId;
+            yield return null;
+        }
 
         playRoutine = null;
         onComplete?.Invoke();
     }
 
-    private IEnumerator PlayItems(List<ChatItem> items)
+    private IEnumerator PlayItem(ChatItem item)
     {
-        foreach (var item in items)
+        ChatBubbleView lastBubble = null; // 프사 정렬용
+
+        switch (item.itemType)
         {
-            ChatBubbleView lastBubble = null; // 이번 루프에서 만든 말풍선(프사 정렬용) - 다음 루프에 안 넘어가게 매번 초기화
+            case ChatItemType.DateDivider:
+                if (dateDividerPrefab == null)
+                {
+                    Debug.LogWarning("[ChatManager] 날짜 구분자 프리팹이 연결되지 않아 건너뜀");
+                    yield break;
+                }
+                var divider = Instantiate(dateDividerPrefab, contentParent);
+                divider.SetDate(item.dateLabel);
+                previousMessageItem = null; // 날짜 구분자 다음엔 항상 꼬리 있는 말풍선부터 새로 시작
+                break;
 
-            switch (item.itemType)
-            {
-                case ChatItemType.DateDivider:
-                    if (dateDividerPrefab == null)
-                    {
-                        Debug.LogWarning("[ChatManager] 날짜 구분자 프리팹이 연결되지 않아 건너뜀");
-                        continue;
-                    }
-                    var divider = Instantiate(dateDividerPrefab, contentParent);
-                    divider.SetDate(item.dateLabel);
-                    previousMessageItem = null; // 날짜 구분자 다음엔 항상 꼬리 있는 말풍선부터 새로 시작
-                    break;
+            case ChatItemType.Invite:
+                var invite = Instantiate(inviteNotificationPrefab, contentParent);
+                invite.gameObject.SetActive(true); // 원본 프리팹이 꺼져있어도 복제본은 항상 켜지도록
+                invite.SetText(item.text);
+                previousMessageItem = null;
+                break;
 
-                case ChatItemType.Invite:
-                    var invite = Instantiate(inviteNotificationPrefab, contentParent);
-                    invite.gameObject.SetActive(true); // 원본 프리팹이 꺼져있어도 복제본은 항상 켜지도록
-                    invite.SetText(item.text);
-                    previousMessageItem = null;
-                    break;
+            default: // Message
+                bool isConsecutive = IsConsecutive(item);
+                ChatBubbleView prefab = GetBubblePrefab(item, isConsecutive);
+                if (prefab == null)
+                {
+                    Debug.LogWarning("[ChatManager] 해당 종류의 말풍선 프리팹이 연결되지 않아 건너뜀");
+                    yield break;
+                }
+                var bubble = Instantiate(prefab, contentParent);
+                lastBubble = bubble;
 
-                case ChatItemType.Choice:
-                    yield return PlayChoice(item);
-                    continue; // 선택지 처리(대기 + 반응 재생)는 자체적으로 스크롤/딜레이 처리하므로 아래 공통 처리 건너뜀
+                if (item.contentType == BubbleContentType.Attachment)
+                    bubble.SetAttachment(item.attachmentImage);
+                else
+                    bubble.SetText(item.text);
 
-                default: // Message
-                    bool isConsecutive = IsConsecutive(item);
-                    ChatBubbleView prefab = GetBubblePrefab(item, isConsecutive);
-                    if (prefab == null)
-                    {
-                        Debug.LogWarning("[ChatManager] 해당 종류의 말풍선 프리팹이 연결되지 않아 건너뜀");
-                        continue;
-                    }
-                    var bubble = Instantiate(prefab, contentParent);
-                    lastBubble = bubble;
+                // 상대방이고, 연속 메시지가 아닐 때(꼬리 있는 첫 말풍선)만 프로필 사진 + 이름 표시
+                if (item.speaker == ChatSpeaker.Other && !isConsecutive)
+                {
+                    bubble.SetProfile(FindPortrait(item.speakerId));
+                    bubble.SetName(GetDisplayName(item.speakerId));
+                }
 
-                    if (item.contentType == BubbleContentType.Attachment)
-                        bubble.SetAttachment(item.attachmentImage);
-                    else
-                        bubble.SetText(item.text);
-
-                    // 상대방이고, 연속 메시지가 아닐 때(꼬리 있는 첫 말풍선)만 프로필 사진 + 이름 표시
-                    if (item.speaker == ChatSpeaker.Other && !isConsecutive)
-                    {
-                        bubble.SetProfile(FindPortrait(item.speakerId));
-                        bubble.SetName(GetDisplayName(item.speakerId));
-                    }
-
-                    UpdatePortrait(item);
-                    previousMessageItem = item;
-                    break;
-            }
-
-            yield return null; // 레이아웃 갱신 한 프레임 대기
-            LayoutRebuilder.ForceRebuildLayoutImmediate(contentParent); // 말풍선 배경이 줄바꿈된 텍스트 크기에 안 맞는 문제 방지 
-            lastBubble?.AlignProfileToBackground(); 
-            ScrollToBottom();
-
-            yield return new WaitForSeconds(item.delayAfter);
+                UpdatePortrait(item);
+                previousMessageItem = item;
+                break;
         }
+
+        yield return null; // 레이아웃 갱신 한 프레임 대기
+        RefreshLayout(); // 말풍선 배경이 줄바꿈된 텍스트 크기에 안 맞는 문제 방지
+        lastBubble?.AlignProfileToBackground();
+        ScrollToBottom();
+
+        yield return new WaitForSeconds(item.delayAfter);
     }
 
-    private IEnumerator PlayChoice(ChatItem item)
+    private IEnumerator WaitForChoice(List<ChatChoice> choices, Action<ChatChoice> onSelected)
     {
-        bool chosen = false;
-        List<ChatItem> reactionItems = null;
-        var spawnedButtons = new List<GameObject>();
-
-        foreach (var choice in item.choices)
+        if (choiceButtonPrefab == null || choiceContainer == null || choiceOverlay == null)
         {
-            var btn = Instantiate(choiceButtonPrefab, choiceContainer);
-            spawnedButtons.Add(btn.gameObject);
+            Debug.LogError("[ChatManager] 선택지 UI가 연결되지 않아 첫 번째 선택지로 진행");
+            onSelected(choices[0]);
+            yield break;
+        }
 
-            var capturedChoice = choice;
-            btn.Setup(capturedChoice.choiceText, () =>
+        ChatChoice selected = null;
+
+        foreach (var choice in choices)
+        {
+            var button = Instantiate(choiceButtonPrefab, choiceContainer);
+            var captured = choice;
+            button.Setup(captured.text, () =>
             {
-                if (chosen) return; // 중복 클릭 방지
-                chosen = true;
-                reactionItems = capturedChoice.reactionItems;
+                if (selected == null) selected = captured; // 중복 클릭 방지
             });
         }
 
-        yield return null;
+        choiceOverlay.SetActive(true);
+        if (choicePlaceholder != null) choicePlaceholder.SetActive(true);
+        SetBottomSpace(choiceSpace);
+
+        yield return new WaitUntil(() => selected != null);
+
+        CloseChoices();
+        onSelected(selected);
+    }
+
+    private void CloseChoices()
+    {
+        if (choiceOverlay == null || !choiceOverlay.activeSelf)
+            return;
+
+        foreach (Transform child in choiceContainer)
+            Destroy(child.gameObject);
+
+        choiceOverlay.SetActive(false);
+        if (choicePlaceholder != null) choicePlaceholder.SetActive(false);
+        SetBottomSpace(0);
+    }
+
+    private void SetBottomSpace(int height)
+    {
+        var layout = contentParent.GetComponent<VerticalLayoutGroup>();
+        if (layout == null) return;
+
+        layout.padding.bottom = height;
+        RefreshLayout();
         ScrollToBottom();
+    }
 
-        yield return new WaitUntil(() => chosen);
-
-        foreach (var obj in spawnedButtons)
-            Destroy(obj);
-
-        previousMessageItem = null; // 선택지 이후엔 항상 꼬리 있는 말풍선부터 새로 시작
-
-        if (reactionItems != null)
-            yield return PlayItems(reactionItems);
+    private void RefreshLayout()
+    {
+        LayoutRebuilder.ForceRebuildLayoutImmediate(contentParent);
     }
 
     private bool IsConsecutive(ChatItem item)

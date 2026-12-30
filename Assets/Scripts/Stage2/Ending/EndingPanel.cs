@@ -49,7 +49,7 @@ public class EndingPanel : MonoBehaviour
             Debug.LogWarning($"[EndingPanel] {data.name}에 theme이 지정되지 않았음");
         }
 
-        windowTitleText.text = data.windowTitle;
+        windowTitleText.text = data.windowTitle.Replace("Player_name", PlayerDataManager.GetInstance().PlayerName);
 
         illustrationImage.sprite = data.illustration;
         illustrationImage.gameObject.SetActive(data.illustration != null);
@@ -64,7 +64,7 @@ public class EndingPanel : MonoBehaviour
 
     private void HandleTitleButtonClicked()
     {
-        SceneChanger.Instance.LoadScene("StartScene");
+        SceneChanger.GetInstance().LoadScene("StartScene");
     }
 
     private void HandleRetryButtonClicked()

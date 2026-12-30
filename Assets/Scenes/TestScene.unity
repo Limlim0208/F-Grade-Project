@@ -659,6 +659,63 @@ MonoBehaviour:
   initialLoveA: 0
   initialLoveB: 0
   initialLoveC: 0
+--- !u!1 &445613987
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 445613988}
+  - component: {fileID: 445613989}
+  m_Layer: 5
+  m_Name: EndingManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &445613988
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 445613987}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 653775077}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &445613989
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 445613987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 994de30ef9aa1414481558e58645585c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  endingPanel: {fileID: 8858145671823220502}
+  timeoutPanel: {fileID: 461403656}
+  timeoutSubmitPanel: {fileID: 463771019}
+  endings:
+  - {fileID: 11400000, guid: df962a01a349eb34ab3a1bc74f8b72ca, type: 2}
+  - {fileID: 11400000, guid: 4454cf531138a29498563013157b19ca, type: 2}
+  - {fileID: 11400000, guid: 62c4fb709035bb646b05bfe4a7912922, type: 2}
+  - {fileID: 11400000, guid: 53fc664aab7163342929d058a55e20c1, type: 2}
+  - {fileID: 11400000, guid: de439606074cfca4c920fe1b59b76b12, type: 2}
 --- !u!224 &457551024 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 264457171137353721, guid: fbd710b31f8fcab4c9822b62e783e57a, type: 3}
@@ -1195,6 +1252,7 @@ RectTransform:
   - {fileID: 1930093938}
   - {fileID: 461403655}
   - {fileID: 352373728}
+  - {fileID: 445613988}
   m_Father: {fileID: 104096942}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}

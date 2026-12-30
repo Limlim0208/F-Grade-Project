@@ -2,8 +2,11 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+[DefaultExecutionOrder(-100)]
+
 public class StatManager : MonoBehaviour
 {
+
     public static StatManager Instance { get; private set; }
 
     // 진행도/기여도: (종류, 새 값 0~1, 변화량)

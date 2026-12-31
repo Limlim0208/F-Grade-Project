@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8941d39b580ad694c91f1ddbc736fb7e, type: 3}
+  m_Name: ChatCharacters
+  m_EditorClassIdentifier: 
+  characters:
+  - id: A
+    displayName: A
+    portrait: {fileID: 21300000, guid: da1ba4f9e17395f4dbd8a1e5c101d2da, type: 3}
+    expressions:
+    - name: default
+      sprite: {fileID: 21300000, guid: 4abdf2865c1c4a7458a896da92b80a37, type: 3}
+    - name: embarrass
+      sprite: {fileID: 21300000, guid: e5ca029b403136946b91d3f64269bd03, type: 3}
+    - name: happy
+      sprite: {fileID: 21300000, guid: b60740fda9ae61f47a83c81c07453246, type: 3}
+    - name: love
+      sprite: {fileID: 21300000, guid: 07bbfdf8333b1a247ae9b8309458e27e, type: 3}
+    roomBackground: {fileID: 21300000, guid: 4d2b64a5962e70740949fadb754502dc, type: 3}
+    outsideBackground: {fileID: 21300000, guid: 867e826d1dc8c2f408313c906f64c991, type: 3}
+    alarmSprite: {fileID: 21300000, guid: 5dcb514d8b844e8488067e42cc960b3c, type: 3}
+    alarmHoverSprite: {fileID: 21300000, guid: e0a4535a2caa3eb4c93ec504baa78eb9, type: 3}
+  - id: B
+    displayName: B
+    portrait: {fileID: 21300000, guid: 667244de35552664a82ef880fbdcb03b, type: 3}
+    expressions:
+    - name: default
+      sprite: {fileID: 21300000, guid: 73bf3a956ea6af14e8809663f3088b4c, type: 3}
+    - name: embarrass
+      sprite: {fileID: 21300000, guid: 101d805986e1a554a833fa5e143431da, type: 3}
+    - name: happy
+      sprite: {fileID: 21300000, guid: abf75d95c82bed445b2e1856ed5c7fec, type: 3}
+    - name: love
+      sprite: {fileID: 21300000, guid: 6c616cae4b45b084ab2de48fc48156c8, type: 3}
+    - name: sorry
+      sprite: {fileID: 21300000, guid: c6b24d5e5416f324cbabd768b9c1d39b, type: 3}
+    roomBackground: {fileID: 21300000, guid: 51696c4af9120204b8175f2757a19c60, type: 3}
+    outsideBackground: {fileID: 21300000, guid: 296a0c56928fe0a448304ec2fe0b4a4c, type: 3}
+    alarmSprite: {fileID: 21300000, guid: 358b3b1539f7d2541b91e48248fb7e31, type: 3}
+    alarmHoverSprite: {fileID: 21300000, guid: db4e619e2ea98da4e85b0c643067bfb3, type: 3}
+  - id: C
+    displayName: C
+    portrait: {fileID: 21300000, guid: 8fffe80a782c99847848d1562a90894b, type: 3}
+    expressions:
+    - name: default
+      sprite: {fileID: 21300000, guid: a6ffd9841625e8b4597f842cbd8e8b40, type: 3}
+    - name: embarrass
+      sprite: {fileID: 21300000, guid: 82a2b6018da6db249a3f46859daef8b6, type: 3}
+    - name: happy
+      sprite: {fileID: 21300000, guid: b50c43038d861ef4db3e613d2053b730, type: 3}
+    - name: sinisterSmile
+      sprite: {fileID: 21300000, guid: 33dc7070e1f059640a04d16eaed22696, type: 3}
+    roomBackground: {fileID: 21300000, guid: 653034257f475d84ea6d034a036fd6a2, type: 3}
+    outsideBackground: {fileID: 21300000, guid: 6b5d6a559aa4e7749af22d604a101c7d, type: 3}
+    alarmSprite: {fileID: 21300000, guid: 5652f10903e69174badb6c15ef0ce526, type: 3}
+    alarmHoverSprite: {fileID: 21300000, guid: ff77aab644d2a344ea818b6e11d92aec, type: 3}

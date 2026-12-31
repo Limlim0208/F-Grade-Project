@@ -175,10 +175,17 @@ public class ChatManager : MonoBehaviour
                 break;
         }
 
+        // 말풍선이 레이아웃에 맞춰지는 동안 말풍선을 투명하게 해둠
+        GameObject entry = contentParent.GetChild(contentParent.childCount - 1).gameObject;
+        if (!entry.TryGetComponent(out CanvasGroup group))
+            group = entry.AddComponent<CanvasGroup>();
+        group.alpha = 0f;
+
         yield return null; // 레이아웃 갱신 한 프레임 대기
         RefreshLayout(); // 말풍선 배경이 줄바꿈된 텍스트 크기에 안 맞는 문제 방지
         lastBubble?.AlignProfileToBackground();
         ScrollToBottom();
+        group.alpha = 1f;
 
         yield return new WaitForSeconds(item.delayAfter);
     }
